@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Instagram filter DOM fixture</title>
+<script src="../../main/assets/instagram-filter.js"></script>
+<nav aria-label="Primary">
+  <a id="wordmark" href="https://www.instagram.com/" aria-label="Instagram">Instagram</a>
+  <ul style="display:flex;gap:12px">
+    <li id="home"><a href="https://www.instagram.com/" aria-label="Home">Home</a></li>
+    <li id="reels"><a href="https://www.instagram.com/reels/" aria-label="Reels">Reels</a></li>
+    <li id="explore"><a href="https://www.instagram.com/explore/">Explore</a></li>
+    <li id="inbox"><a href="https://www.instagram.com/direct/inbox/">Messages</a></li>
+    <li id="profile"><a href="https://www.instagram.com/someone/">Profile</a></li>
+  </ul>
+</nav>
+<article id="message" style="color:rgb(32, 64, 96);font-size:21px">
+  <a id="preview" href="https://www.instagram.com/reel/123/">Shared Reel preview</a>
+  <a id="post" href="https://www.instagram.com/p/abc/">Shared post</a>
+  <a id="story" href="https://www.instagram.com/stories/someone/123/">Story</a>
+</article>
+<div id="unsupportedNavMarkup">
+  <div id="iconSlot"><a href="https://www.instagram.com/" aria-label="Home">⌂</a></div>
+  <a id="settings" href="https://www.instagram.com/accounts/edit/">Settings</a>
+</div>
+<pre id="result">PENDING</pre>
+<script>
+    const byId = (id) => document.getElementById(id);
+    const visible = (id) => byId(id).getClientRects().length !== 0;
+    const assert = (condition, name) => { if (!condition) throw new Error(name); };
+    const waitForObserver = () => new Promise((done) => setTimeout(done, 100));
+
+    async function run() {
+        // Headless virtual time advances timers deterministically, even without a compositor frame.
+        window.requestAnimationFrame = (callback) => setTimeout(callback, 0);
+        window.cancelAnimationFrame = (id) => clearTimeout(id);
+        // The empty host admits this file-based fixture. All link targets still use HTTPS URL matching.
+        const options = {
+            hosts: ["", "www.instagram.com", "instagram.com", "m.instagram.com"],
+            homePath: "^/+$|^$",
+            reelsPath: "^/+(?:(?:reels?|[^/]+/reels)(?:/|$))",
+            authenticationPath: "^/accounts/login(?:/|$)",
+            inbox: "https://www.instagram.com/direct/inbox/"
+        };
+        const original = {
+            body: document.body.getAttribute("style"),
+            color: getComputedStyle(byId("message")).color,
+            fontSize: getComputedStyle(byId("message")).fontSize
+        };
+        installFocusFilter(options);
+        for (const id of ["home", "reels", "iconSlot"]) assert(!visible(id), id + " takes up no layout space");
+        const explore = byId("explore").getBoundingClientRect();
+        const inbox = byId("inbox").getBoundingClientRect();
+        assert(inbox.left - explore.right === 12, "remaining flex items have only their original gap");
+        for (const id of ["wordmark", "explore", "inbox", "profile", "preview", "post", "story", "settings"]) {
+            assert(visible(id), id + " stays visible");
+        }
+        assert(document.body.getAttribute("style") === original.body, "body style remains intact");
+        assert(getComputedStyle(byId("message")).color === original.color, "message color remains intact");
+        assert(getComputedStyle(byId("message")).fontSize === original.fontSize, "message typography remains intact");
+
+        const dynamic = document.createElement("li");
+        dynamic.id = "dynamic";
+        dynamic.style.display = "list-item";
+        dynamic.innerHTML = '<a href="https://m.instagram.com/creator/reels/">Clips</a>';
+        byId("home").parentElement.append(dynamic);
+        await waitForObserver();
+        assert(!visible("dynamic"), "new Reels tab is collapsed");
+        dynamic.firstElementChild.href = "https://m.instagram.com/explore/";
+        await waitForObserver();
+        assert(visible("dynamic") && dynamic.style.display === "list-item", "recycled tab regains original display");
+
+        const setActive = document[Symbol.for("com.focoused.app.filter")];
+        setActive(false);
+        dynamic.firstElementChild.href = "https://m.instagram.com/reels/";
+        await waitForObserver();
+        assert(visible("dynamic"), "background filter leaves new mutations unprocessed");
+        setActive(true);
+        assert(!visible("dynamic"), "foreground filter catches changes made while paused");
+        dynamic.remove();
+        await waitForObserver();
+        assert(dynamic.style.display === "list-item", "detached item releases its hidden style");
+        dynamic.firstElementChild.href = "https://m.instagram.com/explore/";
+        byId("home").parentElement.append(dynamic);
+        await waitForObserver();
+        assert(visible("dynamic"), "detached navigation item can be reused");
+        byId("result").textContent = "PASS";
+    }
+    run().catch((error) => { byId("result").textContent = "FAIL: " + error.message; });
+</script>
+</html>

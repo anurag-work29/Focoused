@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Focoused" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+    </style>
+    <style name="Theme.Focoused.Starting" parent="Theme.Focoused">
+        <item name="android:windowBackground">@drawable/launch_window</item>
+    </style>
+</resources>

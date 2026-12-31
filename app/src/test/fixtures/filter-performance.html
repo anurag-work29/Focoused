@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Focoused filter workload</title>
+<nav><a href="https://www.instagram.com/">Home</a><a href="https://www.instagram.com/reels/">Reels</a><a href="https://www.instagram.com/explore/">Explore</a></nav>
+<main></main>
+<pre id="result">PENDING</pre>
+<script>
+    // The baseline file is copied from 1.1.0 before the audit. The optimized script is the current asset.
+    const baseline = new URLSearchParams(location.search).has("baseline");
+    const source = baseline ? "../../../../.android/perf-audit/baseline-filter.js"
+        : "../../main/assets/instagram-filter.js";
+    document.write('<script src="' + source + '"><\/script>');
+</script>
+<script>
+    const options = {
+        hosts: ["", "www.instagram.com"],
+        homePath: "^/+$|^$",
+        reelsPath: "^/+(?:(?:reels?|[^/]+/reels)(?:/|$))",
+        authenticationPath: "^/accounts/login(?:/|$)",
+        inbox: "https://www.instagram.com/direct/inbox/"
+    };
+    function row() {
+        const element = document.createElement("div");
+        element.innerHTML = '<a href="https://www.instagram.com/p/example/">Post</a><button>React</button>';
+        return element;
+    }
+
+    async function run() {
+        const chat = document.querySelector("main");
+        const initialRows = 400;
+        const batches = 40;
+        const rowsPerBatch = 5;
+        chat.append(...Array.from({length: initialRows}, row));
+
+        let documentScans = 0;
+        let subtreeScans = 0;
+        let matchedControls = 0;
+        const originalDocumentQuery = Document.prototype.querySelectorAll;
+        const originalElementQuery = Element.prototype.querySelectorAll;
+        Document.prototype.querySelectorAll = function (selector) {
+            const matches = originalDocumentQuery.call(this, selector);
+            documentScans++;
+            matchedControls += matches.length;
+            return matches;
+        };
+        Element.prototype.querySelectorAll = function (selector) {
+            const matches = originalElementQuery.call(this, selector);
+            subtreeScans++;
+            matchedControls += matches.length;
+            return matches;
+        };
+        const frames = [];
+        window.requestAnimationFrame = (callback) => frames.push(callback);
+        installFocusFilter(options);
+        const initialDocumentScans = documentScans;
+        const initialMatchedControls = matchedControls;
+        documentScans = matchedControls = subtreeScans = 0;
+
+        for (let batch = 0; batch < batches; batch++) {
+            chat.append(...Array.from({length: rowsPerBatch}, row));
+            await Promise.resolve(); // Let Chromium deliver the MutationObserver records.
+            for (const frame of frames.splice(0)) frame();
+        }
+        document.getElementById("result").textContent = JSON.stringify({
+            initialRows, batches, rowsPerBatch, initialDocumentScans, initialMatchedControls,
+            documentScans, subtreeScans, matchedControls
+        });
+    }
+    run().catch((error) => { document.getElementById("result").textContent = "FAIL: " + error.message; });
+</script>
+</html>

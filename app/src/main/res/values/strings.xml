@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">Focoused</string>
+    <string name="try_again">Try again</string>
+    <string name="home_unavailable">Home Feed is unavailable in Focoused.</string>
+    <string name="reels_unavailable">Reels are unavailable in Focoused.</string>
+    <string name="link_unavailable">This link can’t open in Focoused.</string>
+    <string name="connection_error">Instagram couldn’t load. Check your connection and try again.</string>
+    <string name="redirect_error">Instagram kept redirecting away from Direct Messages.</string>
+    <string name="renderer_error">The Instagram page stopped responding.</string>
+    <string name="picker_unavailable">The media picker is unavailable.</string>
+    <string name="capture_title">Allow Instagram to capture media?</string>
+    <string name="camera_mic_request">Instagram is requesting access to your camera and microphone.</string>
+    <string name="camera_request">Instagram is requesting access to your camera.</string>
+    <string name="mic_request">Instagram is requesting access to your microphone.</string>
+    <string name="allow">Allow</string>
+    <string name="deny">Deny</string>
+    <string name="notification_setup">Notification setup</string>
+    <string name="notification_setup_detail">Focoused can relay alerts posted by the official Instagram app on this device. Android notification access is a broad permission. Focoused processes Instagram alerts from this profile only and has no separate message storage or notification backend. Instagram may also show its original alert. Opening a conversation or using inline reply can invoke the official Instagram app.</string>
+    <string name="notification_status_relay">Relay: %1$s</string>
+    <string name="notification_status_posting">Focoused alerts: %1$s</string>
+    <string name="notification_status_access">Notification access: %1$s</string>
+    <string name="notification_status_message_channel">Message category: %1$s</string>
+    <string name="notification_status_call_channel">Call category: %1$s</string>
+    <string name="notification_state_on">On</string>
+    <string name="notification_state_off">Off</string>
+    <string name="notification_channel_missing">Created when you enable the relay</string>
+    <string name="notification_channel_silent">Silent</string>
+    <string name="notification_source_available">Source: Official Instagram is available. It must be signed in and post an eligible alert.</string>
+    <string name="notification_source_alerts_off">Source: Android alerts are disabled for Instagram. Enable Instagram alerts to supply events.</string>
+    <string name="notification_source_unavailable">Source: Install and enable the official Instagram app in this profile.</string>
+    <string name="notification_allow_posting">Allow alerts</string>
+    <string name="notification_access_settings">Notification access</string>
+    <string name="notification_settings">Android settings</string>
+    <string name="notification_enable">Enable relay</string>
+    <string name="notification_disable">Disable relay</string>
+    <string name="notification_done">Done</string>
+    <string name="notification_messages">Instagram messages</string>
+    <string name="notification_calls">Instagram calls</string>
+    <string name="notification_incoming_call">Incoming Instagram call</string>
+    <string name="notification_new_message">New Instagram message</string>
+    <plurals name="notification_pending">
+        <item quantity="one">%d pending message</item>
+        <item quantity="other">%d pending messages</item>
+    </plurals>
+</resources>

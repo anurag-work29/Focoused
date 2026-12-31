@@ -16,7 +16,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 The [debug APK](app/build/outputs/apk/debug/app-debug.apk) supports Android 8.0 (API 26) and later. A matching debug signing key is required to update an existing installation in place.
 
-The [installable 1.2.1 APK](app/build/outputs/apk/release/focoused-1.2.1.apk) uses the same development certificate as previous versions. See the [notification guide](NOTIFICATIONS.md) for setup and delivery limits and the [performance audit](PERFORMANCE.md) for optimization measurements.
+Download the signed Focoused 1.2.1 APK from [GitHub Releases](https://github.com/anurag-work29/Focoused/releases). It uses the same development certificate as previous versions. See the [notification guide](NOTIFICATIONS.md) for setup and delivery limits and the [performance audit](PERFORMANCE.md) for optimization measurements.
 
 ## Interface language
 

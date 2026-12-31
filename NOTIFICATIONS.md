@@ -4,6 +4,12 @@ Focoused can relay eligible notifications the official Instagram Android app pos
 
 The relay uses Android’s event-driven notification listener. On reconnect it silently checks currently active Instagram alerts newer than its last observed timestamp. Instagram handles message delivery and authentication. [Android notification-listener documentation](https://developer.android.com/reference/android/service/notification/NotificationListenerService)
 
+## Independent background delivery
+
+The signed-in Instagram website can show new messages in the inbox. It offers Focoused no documented background message feed for personal accounts. Meta’s published messaging integration is for professional accounts and receives events through a webhook endpoint. Automated inbox reads require Meta’s express permission even when the session is already signed in. [Meta Instagram Messaging](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/) · [Instagram Terms of Use](https://srt.facebook.com/help/instagram/581066165581870/)
+
+A 15-second foreground-service loop would still need that message source. Android can suspend network access during Doze, and Android 15 and later apply a background time limit to `dataSync` foreground services for apps targeting API 35 or higher. With the official app absent, Focoused can show messages when the user opens its inbox, and the notification relay has no source for new alerts. [Android Doze](https://developer.android.com/training/monitoring-device-state/doze-standby) · [Foreground service timeouts](https://developer.android.com/develop/background-work/services/fgs/timeout)
+
 ## Set up on a phone
 
 1. Keep the official Instagram Android app installed and signed in to the account whose alerts you want. Enable the Instagram alerts you want relayed.
